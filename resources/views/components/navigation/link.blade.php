@@ -1,0 +1,2 @@
+@props(['href', 'active' => false])
+<a href="{{ $href }}" @if($active) aria-current="page" @endif {{ $attributes->class(['block rounded-lg px-3 py-2 text-sm font-medium transition-colors', 'bg-secondary text-content' => $active, 'text-muted hover:bg-secondary hover:text-content' => !$active]) }}>{{ $slot }}</a>

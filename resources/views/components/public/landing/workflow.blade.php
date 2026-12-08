@@ -1,0 +1,9 @@
+<section id="features" class="landing-section" aria-labelledby="workflow-title">
+ <div class="mb-10 max-w-2xl"><p class="section-eyebrow">Um fluxo, do início ao fim</p><h2 id="workflow-title" class="section-title">Cada etapa conectada.<br>Cada serviço no caminho certo.</h2><p class="mt-4 leading-7 text-muted">Uma visão simples da jornada de atendimento que o sistema foi pensado para organizar.</p></div>
+ <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+ @foreach([['users', 'Cadastro do cliente', 'O atendimento começa com as informações do cliente.'], ['device', 'Recebimento do equipamento', 'Identifique o equipamento e registre suas condições.'], ['clipboard', 'Abertura da ordem de serviço', 'Reúna a solicitação e os detalhes do atendimento.'], ['tool', 'Avaliação técnica', 'Documente a análise e as necessidades do serviço.'], ['check', 'Aprovação do orçamento', 'Alinhe o escopo e os valores com o cliente.'], ['layers', 'Execução do serviço', 'Acompanhe o trabalho e a evolução do atendimento.'], ['box', 'Conclusão e entrega', 'Finalize o serviço mantendo seu histórico organizado.']] as [$icon, $title, $description])
+ <li class="relative rounded-2xl border border-secondary p-5"><div class="mb-5 flex items-center justify-between"><span class="text-sm font-semibold text-blue-300">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><x-public.landing.icon :name="$icon" class="size-5 text-muted" /></div><h3 class="font-semibold">{{ $title }}</h3><p class="mt-3 text-sm leading-6 text-muted">{{ $description }}</p></li>
+ @endforeach
+ <li class="flex flex-col justify-center rounded-2xl border border-accent/30 bg-accent/10 p-5"><p class="font-semibold">Pronto para o próximo atendimento.</p><p class="mt-3 text-sm leading-6 text-muted">Informações conectadas para uma rotina mais organizada.</p></li>
+ </ol>
+</section>
