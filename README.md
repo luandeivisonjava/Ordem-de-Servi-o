@@ -2,7 +2,7 @@
 
 Aplicação Laravel 13, PHP 8.3+, Blade, Tailwind CSS 4 e Vite.
 A aplicação possui autenticação, controle de acesso e gestão de clientes e equipamentos para uma única empresa.
-Não há multitenancy. Os módulos atuais são Gestão de Clientes e Gestão de Equipamentos.
+Não há multitenancy. Os módulos atuais abrangem Clientes, Equipamentos, Ordens de Serviço, Serviços e Produtos, Controle de Estoque, Gestão Financeira e Gestão da Equipe.
 
 ## Executar
 
@@ -544,3 +544,73 @@ As regras internas de storage preservam somente os .gitignore necessários à es
 O arquivo equipment-review-20261208.sqlite permanece privado e ignorado; não foi removido.
 Credenciais devem continuar em variáveis de ambiente, nunca no código ou em commits.
 Nenhum remoto ou push faz parte desta etapa.
+
+## Gestão de Ordens de Serviço — etapa 08
+
+Módulo operacional em `/admin/service-orders`, integrado ao portal em `/portal`.
+Inclui abertura, recebimento com cinco fotografias privadas obrigatórias, avaliação,
+orçamentos versionados, aprovação/rejeição, execução, qualidade, conclusão e entrega.
+O cliente do atendimento é preservado em transferências futuras do equipamento.
+
+Consulte [a documentação completa de ordens de serviço](docs/service-orders.md)
+para modelagem, fluxo, permissões, arquivos, testes, armazenamento e limites de upload.
+Há uma nova migration reversível; nenhuma migration antiga ou .env foi alterado.
+O PHP local limita uploads a 2M/arquivo e 8M/requisição; o documento explica como
+executar o servidor local com limites compatíveis com até 20 imagens de 10 MB.
+
+Auditoria complementar: [concorrência, segurança e configuração de produção](docs/service-order-audit.md).
+O ensaio InnoDB isolado é executado explicitamente com
+`php tests/Integration/mysql-concurrency.php --run-isolated`.
+Ele cria e remove somente um banco os_audit_* exclusivo; não faz parte da suíte SQLite padrão.
+
+## Serviços e Produtos — etapa 09
+
+Catálogos administrativos em `/admin/services` e `/admin/products`, com categorias
+independentes, pesquisa, filtros, confirmação de inativação e integração ao orçamento.
+Os itens gravam snapshots para preservar nomes, unidades e valores históricos.
+Consulte [a documentação de Serviços e Produtos](docs/services-products.md) para
+campos, permissões, rotas, regras comerciais, migrations, testes e limitações.
+
+## Controle de Estoque — etapa 10
+
+Painel em `/admin/stock`, integrado aos produtos e aos materiais das OS.
+Inclui entradas, saídas, ajustes, mínimo, reservas explícitas, consumo parcial,
+devoluções e liberação pelo workflow, com histórico e idempotência.
+Consulte [a documentação de estoque](docs/stock-management.md) para modelagem,
+unidades inteiras/fracionárias, permissões, concorrência e procedimentos de execução.
+
+## Gestão Financeira — etapa 11
+
+Módulo em `/admin/finance`, com contas a receber e a pagar, pagamentos parciais,
+estornos, comprovantes privados, categorias, dashboard e fluxo de caixa efetivo.
+A aprovação de orçamento positivo gera uma conta única por OS na mesma transação.
+A entrega não recebe valores nem quita contas automaticamente; o estoque não movimenta caixa.
+Consulte [a documentação financeira](docs/financial-management.md) para arquitetura,
+permissões, migrations, testes, concorrência, arquivos e cuidados de produção.
+
+## Gestão da Equipe — etapa 12
+
+Módulo em `/admin/team`, com cadastros profissionais, contas internas, técnicos,
+especialidades configuráveis, disponibilidade, atribuições auditadas e carga de trabalho.
+A área técnica em `/admin/dashboard` apresenta somente as próprias OS ativas.
+Contas inativas ou cadastros profissionais suspensos/inativos não acessam o sistema;
+mudanças de acesso também revogam sessões anteriores.
+Consulte [a documentação de equipe](docs/team-management.md) para arquitetura,
+permissões, migrations, segurança, testes, concorrência, arquivos e limitações.
+
+## Relatórios e Indicadores Gerenciais — etapa 13
+
+Área somente leitura em `/admin/reports`, com indicadores e relatórios de OS,
+caixa/contas, estoque, equipe, clientes e equipamentos. Filtros por período e
+exportação CSV preservam as permissões dos módulos e o cliente histórico das OS.
+Nenhuma nova migration ou dependência. Consulte [a documentação de relatórios](docs/reports-management.md)
+para fórmulas, datas, perfis, testes, precisão, exportação e limites de desempenho.
+Ensaio MySQL/MariaDB opt-in: `php tests/Integration/reports-mysql.php --run-isolated`;
+migrations e fixtures são executadas exclusivamente em um schema temporário próprio.
+
+Correções da etapa 13: referências de atribuição nos eventos, exclusão de canceladas
+da conclusão operacional, tratamento conservador do legado e exportação por snapshot/keyset.
+A migration incremental 000015 acrescenta somente referências anuláveis, sem backfill.
+PDFs e extratos individuais estão descritos em [Geração de PDFs](docs/pdf-reports.md).
+Não há transação de banco aberta durante renderização/download; PDFs extensos são
+renderizados em blocos e reunidos em um documento privado, sob os mesmos filtros e Policies.

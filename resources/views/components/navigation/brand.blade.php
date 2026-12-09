@@ -1,4 +1,6 @@
 <span {{ $attributes->class('inline-flex items-center gap-3 font-semibold tracking-tight') }}>
- <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-sm text-white">CS</span>
- <span>Controle de Serviços</span>
+    <img data-brand-logo src="{{ Vite::asset('resources/img/logo.png') }}"
+        alt="Controle de Serviços"
+        width="1536" height="1024"
+        class="block h-20 w-40 max-w-full object-contain sm:h-24 sm:w-48">
 </span>

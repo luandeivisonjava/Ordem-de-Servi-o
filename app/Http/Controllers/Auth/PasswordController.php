@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\PasswordEmailRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Models\User;
+use App\Services\Auth\PasswordResetMailer;
+use App\Services\Auth\PasswordResetRequests;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -20,21 +22,28 @@ class PasswordController extends Controller
         return view('auth.forgot-password');
     }
 
-    public function email(PasswordEmailRequest $request)
+    public function email(PasswordEmailRequest $request, PasswordResetMailer $mailer, PasswordResetRequests $resets)
     {
-        if (in_array(config('mail.mailers.'.config('mail.default').'.transport'), ['log', 'array', null], true)) {
+        try {
+            $mailer->prepare();
+        } catch (Throwable) {
             return back()->withErrors(['email' => 'A recuperação de senha ainda não está disponível. Entre em contato com a empresa.']);
         }
 
         try {
-            Password::sendResetLink($request->safe()->only('email'));
+            // Retain the broker's minimum timebox for unknown/ineligible addresses as well.
+            Password::broker()->getTimebox()->call(function () use ($request, $resets) {
+                $user = User::where('email', strtolower($request->string('email')->toString()))->first();
+                if ($user?->canAccessSystem()) {
+                    $resets->request($user, null, 'Solicitação recebida pelo formulário público de recuperação.');
+                }
+            }, 200000);
         } catch (Throwable $exception) {
-            // Do not log transport exceptions: some may contain credentials or tokens.
-            return back()->withErrors(['email' => 'Não foi possível enviar a solicitação. Tente novamente mais tarde.']);
+            // The same external response covers unknown users and per-user delivery/audit failures.
         }
 
         // Do not disclose whether the address exists or whether a token was throttled.
-        return back()->with('status', 'Se houver uma conta com este e-mail, você receberá um link para redefinir sua senha.');
+        return back()->with('status', 'Solicitação recebida. Se houver uma conta apta e o envio puder ser concluído, você receberá um link para redefinir sua senha.');
     }
 
     public function edit(string $token)

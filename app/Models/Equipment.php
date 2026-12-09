@@ -38,4 +38,9 @@ class Equipment extends Model
     {
         return $this->hasMany(EquipmentOwnershipHistory::class);
     }
+
+    public function serviceOrders(): HasMany
+    {
+        return $this->hasMany(ServiceOrder::class);
+    }
 }

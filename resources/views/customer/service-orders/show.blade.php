@@ -1,0 +1,13 @@
+@extends('customer.service-orders.layout')
+@php($title=$order->order_number.' | Controle de Serviços')
+@section('order-content')
+ <a class="text-sm text-blue-300" href="{{ route('portal.service-orders.index') }}">Minhas ordens</a><div class="mb-8 mt-4 flex flex-wrap justify-between gap-4"><div><h1 class="text-3xl font-semibold">{{ $order->order_number }}</h1><p class="mt-2 text-muted">{{ $order->equipment->name }}</p></div><x-service-orders.status :status="$order->status" /></div>
+ <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"><div class="min-w-0 space-y-6">
+ <x-cards.card title="Seu atendimento"><dl class="grid gap-5 sm:grid-cols-2">@foreach(['Abertura'=>$order->created_at->format('d/m/Y H:i'),'Recebimento'=>$order->received_at?->format('d/m/Y H:i'),'Previsão'=>$order->estimated_completion_at?->format('d/m/Y H:i'),'Conclusão'=>$order->completed_at?->format('d/m/Y H:i'),'Entrega'=>$order->delivered_at?->format('d/m/Y H:i'),'Recebido por'=>$order->delivery_recipient] as $label=>$value)<x-admin.customers.detail :label="$label" :value="$value" />@endforeach</dl><p class="mt-5 text-sm font-medium">Problema relatado</p><p class="mt-2 whitespace-pre-wrap break-words text-sm text-muted">{{ $order->reported_problem }}</p></x-cards.card>
+ <x-cards.card title="Diagnóstico disponibilizado"><p class="whitespace-pre-wrap break-words text-sm text-muted">{{ $assessment?->diagnosis ?? 'O diagnóstico ainda não foi disponibilizado pela equipe.' }}</p></x-cards.card>
+ <x-cards.card title="Orçamentos"><div class="space-y-5">@forelse($quotes as $quote)<x-service-orders.quote :quote="$quote" />@empty<p class="text-sm text-muted">Nenhum orçamento disponível.</p>@endforelse</div><div class="mt-5">{{ $quotes->links('components.navigation.pagination') }}</div><x-service-orders.decision :order="$order" portal /></x-cards.card>
+ @include('components.finance.order-panel',['portal'=>true])
+ <x-cards.card title="Fotografias disponibilizadas"><x-service-orders.photos :photos="$photos" /></x-cards.card>
+ <x-cards.card title="Conclusão"><p class="text-sm font-medium">Solução executada</p><p class="mt-2 whitespace-pre-wrap break-words text-sm text-muted">{{ $publicConclusion ? ($order->solution_description ?: 'Não informada.') : 'Aguardando conclusão do serviço.' }}</p><p class="mt-4 text-sm font-medium">Resultado final</p><p class="mt-2 whitespace-pre-wrap break-words text-sm text-muted">{{ $publicConclusion ? ($order->final_result ?: 'Não informado.') : 'Ainda não disponibilizado.' }}</p></x-cards.card>
+ </div><aside class="min-w-0"><x-cards.card title="Acompanhe as etapas"><x-service-orders.timeline :histories="$histories" /></x-cards.card></aside></div>
+@endsection

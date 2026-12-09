@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\DashboardRequest;
+use App\Support\OperationalDashboard;
 
 class DashboardController extends Controller
 {
-    public function admin(Request $request)
+    public function admin(DashboardRequest $request, OperationalDashboard $dashboard)
     {
-        return view('admin.dashboard', ['user' => $request->user()]);
+        return view('admin.dashboard', ['user' => $request->user(), ...$dashboard->data($request->user(), $request->validated())]);
     }
 
-    public function customer(Request $request)
+    public function customer(DashboardRequest $request, OperationalDashboard $dashboard)
     {
-        // Future customer-owned resources must be queried through this authenticated user.
-        return view('customer.dashboard', ['user' => $request->user()]);
+        return view('customer.dashboard', ['user' => $request->user(), ...$dashboard->data($request->user(), $request->validated())]);
     }
 }

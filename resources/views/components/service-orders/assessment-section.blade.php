@@ -1,0 +1,10 @@
+@props(['order', 'assessments'])
+<x-cards.card title="Avaliação técnica">
+ @if($order->status->value==='under_evaluation')@can('technical',$order)
+ <form method="POST" action="{{ route('admin.service-orders.assess',$order) }}" class="mb-6 space-y-4">@csrf
+ @foreach(['identified_problem'=>'Problema identificado','diagnosis'=>'Diagnóstico','probable_cause'=>'Causa provável','recommended_services'=>'Serviços recomendados','required_parts'=>'Peças necessárias','technical_notes'=>'Observações técnicas internas'] as $field=>$label)<x-service-orders.input :name="$field" :label="$label" multiline :required="in_array($field,['identified_problem','diagnosis','recommended_services'])" maxlength="5000" />@endforeach
+ <label class="flex gap-3 text-sm"><input class="accent-accent" type="checkbox" name="customer_visible" value="1">Disponibilizar este diagnóstico ao cliente.</label><x-buttons.button type="submit">Registrar avaliação</x-buttons.button>
+ </form>@endcan @endif
+ <div class="space-y-5">@forelse($assessments as $assessment)<article class="rounded-xl border border-secondary p-4"><p class="text-xs text-muted">{{ $assessment->assessed_at->format('d/m/Y H:i') }} · {{ $assessment->technician->name }}</p>@foreach(['identified_problem'=>'Problema','diagnosis'=>'Diagnóstico','probable_cause'=>'Causa provável','recommended_services'=>'Serviços recomendados','required_parts'=>'Peças necessárias','technical_notes'=>'Notas técnicas internas'] as $field=>$label)@if($assessment->$field)<p class="mt-3 text-sm font-medium">{{ $label }}</p><p class="whitespace-pre-wrap break-words text-sm text-muted">{{ $assessment->$field }}</p>@endif @endforeach<p class="mt-3 text-xs text-blue-300">{{ $assessment->customer_visible ? 'Diagnóstico disponível no portal' : 'Diagnóstico restrito à equipe' }}</p></article>@empty<p class="text-sm text-muted">Nenhuma avaliação registrada.</p>@endforelse</div>
+ <div class="mt-5">{{ $assessments->links('components.navigation.pagination') }}</div>
+</x-cards.card>

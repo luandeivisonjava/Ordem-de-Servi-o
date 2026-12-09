@@ -1,0 +1,1 @@
+<label class="flex items-start gap-3 text-sm text-muted"><input type="checkbox" name="confirmed" value="1" required class="mt-1 accent-blue-500">Confirmo os dados e autorizo o registro desta operação.</label>

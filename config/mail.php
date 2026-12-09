@@ -35,7 +35,11 @@ return [
     |
     */
 
+    // Keep other modules' default/failover; optionally select a secure graph for reset links.
+    'password_reset_source' => null,
+
     'mailers' => [
+        'password_reset' => ['transport' => 'secure_password_reset'],
 
         'smtp' => [
             'transport' => 'smtp',

@@ -149,13 +149,39 @@ class AuthenticationTest extends TestCase
         }
     }
 
-    public function test_guests_are_sent_to_login_and_authenticated_users_leave_guest_pages(): void
+    public function test_guests_leave_dashboards_for_home_and_authenticated_users_leave_guest_pages(): void
     {
-        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
-        $this->get(route('portal.dashboard'))->assertRedirect(route('login'));
+        $this->get(route('admin.dashboard'))->assertRedirect(route('home'));
+        $this->get(route('portal.dashboard'))->assertRedirect(route('home'));
         $user = User::factory()->create(['role' => UserRole::Customer]);
         $this->actingAs($user)->get(route('login'))->assertRedirect(route('portal.dashboard'));
         $this->get(route('register'))->assertRedirect(route('portal.dashboard'));
+    }
+
+    public function test_authenticated_users_leave_home_and_generic_dashboard_for_their_role_dashboard(): void
+    {
+        foreach (UserRole::cases() as $role) {
+            $user = User::factory()->create(['role' => $role]);
+            $this->actingAs($user)->get(route('home'))->assertRedirect(route($role->dashboardRoute()));
+            $this->get(route('dashboard'))->assertRedirect(route($role->dashboardRoute()));
+        }
+    }
+
+    public function test_guest_generic_dashboard_redirects_to_public_home_without_a_loop(): void
+    {
+        $this->get('/dashboard')->assertRedirect(route('home'));
+        $this->followingRedirects()->get('/dashboard')->assertOk()->assertSee('Controle de Serviços');
+        $this->get('/')->assertOk();
+        $this->get('/login')->assertOk();
+    }
+
+    public function test_guest_dashboard_json_stays_unauthenticated_and_unknown_urls_stay_not_found(): void
+    {
+        foreach (['/dashboard', '/admin/dashboard', '/portal/dashboard'] as $path) {
+            $this->getJson($path)->assertUnauthorized();
+        }
+        $this->get('/pagina-inexistente')->assertNotFound();
+        $this->get('/notifications')->assertRedirect(route('login'));
     }
 
     public function test_logout_is_post_only_and_invalidates_session(): void
@@ -295,7 +321,7 @@ class AuthenticationTest extends TestCase
         $oldRememberToken = $user->remember_token;
         $this->actingAs($user)->get(route('portal.dashboard'))->assertOk();
         $user->forceFill(['password' => Hash::make('Changed@Test1234'), 'remember_token' => 'rotated-token'])->save();
-        $this->actingAs($user->fresh())->get(route('portal.dashboard'))->assertRedirect(route('login'));
+        $this->actingAs($user->fresh())->get(route('portal.dashboard'))->assertRedirect(route('home'));
         $this->assertNotSame($oldRememberToken, $user->fresh()->remember_token);
         $this->assertGuest();
     }
@@ -310,6 +336,7 @@ class AuthenticationTest extends TestCase
 
     public function test_reset_notification_uses_configured_url_and_portuguese_copy(): void
     {
+        config(['mail.default' => 'smtp']);
         config(['app.url' => 'https://servicos.example.test']);
         $user = User::factory()->create();
         $mail = (new ResetPassword('test-token'))->toMail($user);

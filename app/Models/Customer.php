@@ -13,6 +13,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['type', 'name', 'document', 'email', 'phone', 'whatsapp', 'zip_code', 'address', 'address_number', 'complement', 'neighborhood', 'city', 'state', 'notes', 'status'])]
 class Customer extends Model
 {
+    public function financialAccounts(): HasMany
+    {
+        return $this->hasMany(FinancialAccount::class);
+    }
+
     use HasFactory;
 
     protected $attributes = ['status' => 'active', 'type' => 'individual'];
@@ -30,5 +35,10 @@ class Customer extends Model
     public function equipments(): HasMany
     {
         return $this->hasMany(Equipment::class);
+    }
+
+    public function serviceOrders(): HasMany
+    {
+        return $this->hasMany(ServiceOrder::class);
     }
 }

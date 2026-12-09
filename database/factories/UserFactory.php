@@ -2,9 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -12,6 +14,23 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
+    public function configure(): static
+    {
+        return $this->afterMaking(function (User $user) {
+            if (! Schema::hasColumn('users', 'is_active')) {
+                unset($user['is_active'],$user['access_version']);
+            }
+        })->afterCreating(function (User $user) {
+            // Complete internal test fixtures; legacy integration schema precedes these tables.
+            if ($user->role !== UserRole::Customer && Schema::hasTable('employees')) {
+                $employee = $user->employee()->create(['employee_code' => 'TEST-'.$user->id, 'status' => 'active']);
+                if ($user->role === UserRole::Technician) {
+                    $employee->technicianProfile()->create(['is_available' => true]);
+                }
+            }
+        });
+    }
+
     /**
      * The current password being used by the factory.
      */

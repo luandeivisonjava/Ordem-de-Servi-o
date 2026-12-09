@@ -1,0 +1,6 @@
+@extends('admin.team.layout')
+@section('team-content')
+<h2 class="mb-3 text-xl font-semibold">Carga de trabalho dos técnicos</h2><p class="mb-6 text-sm text-muted">Somente responsáveis atuais e OS operacionais ativas. O período filtra a abertura das OS; atraso usa apenas a previsão realmente cadastrada.</p>
+<form method="GET" class="mb-6 grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-5"><x-forms.select-field name="technician_id" label="Técnico" :value="$filters['technician_id'] ?? ''" :options="[''=>'Todos']+$options->pluck('name','id')->all()" /><x-forms.select-field name="specialty_id" label="Especialidade" :value="$filters['specialty_id'] ?? ''" :options="[''=>'Todas']+$specialties->pluck('name','id')->all()" /><x-forms.select-field name="availability" label="Disponibilidade" :value="$filters['availability'] ?? ''" :options="[''=>'Todas','available'=>'Disponível','unavailable'=>'Indisponível']" /><x-service-orders.input name="from" label="Abertura a partir de" type="date" :value="$filters['from'] ?? ''" /><x-service-orders.input name="until" label="Abertura até" type="date" :value="$filters['until'] ?? ''" /><x-buttons.button type="submit">Filtrar carga</x-buttons.button></form>
+<x-cards.card title="Distribuição operacional"><x-team.workload-table :technicians="$technicians" /></x-cards.card>
+@endsection

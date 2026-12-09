@@ -1,9 +1,9 @@
-@props(['record', 'name', 'label', 'type' => 'text', 'required' => false, 'multiline' => false, 'value' => null, 'hint' => null])
+@props(['record', 'name', 'label', 'type' => 'text', 'required' => false, 'multiline' => false, 'value' => null, 'hint' => null, 'id' => null])
 @php
  $error = $errors->first($name);
  $fieldValue = old($name, $value ?? $record->getAttribute($name));
  if(!is_scalar($fieldValue) && $fieldValue !== null) $fieldValue = '';
- $id = 'field-'.str_replace(['.','[',']'], '-', $name);
+ $id = $id ?? 'field-'.str_replace(['.','[',']'], '-', $name);
  $described = trim(($hint ? $id.'-hint ' : '').($error ? $id.'-error' : ''));
 @endphp
 <x-forms.field :id="$id" :label="$label" :required="$required" :error="$error" :hint="$hint">

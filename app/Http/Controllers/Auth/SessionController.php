@@ -28,7 +28,7 @@ class SessionController extends Controller
             throw ValidationException::withMessages(['email' => 'Muitas tentativas. Tente novamente em '.RateLimiter::availableIn($key).' segundos.'])->errorBag('login');
         }
 
-        if (! Auth::attempt($request->safe()->only(['email', 'password']), $request->boolean('remember'))) {
+        if (! Auth::attemptWhen($request->safe()->only(['email', 'password']), fn ($user) => $user->canAccessSystem(), $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
             throw ValidationException::withMessages(['email' => 'E-mail ou senha inválidos.'])->errorBag('login');
         }
@@ -37,6 +37,7 @@ class SessionController extends Controller
         $request->session()->regenerate();
         // Always choose a profile-compatible destination; never trust url.intended.
         $request->session()->forget('url.intended');
+        $request->session()->put('access_version', $request->user()->access_version);
 
         return redirect()->route($request->user()->role->dashboardRoute());
     }
