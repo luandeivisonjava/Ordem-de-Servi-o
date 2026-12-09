@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
-    public function index(NotificationIndexRequest $request)
+    public function index(NotificationIndexRequest $request, InternalNotifications $links)
     {
         $filters = $request->validated();
         $query = $request->user()->inbox();
@@ -17,7 +17,10 @@ class NotificationController extends Controller
         }
         $query->when($filters['kind'] ?? null, fn ($q, $v) => $q->where('data->kind', $v));
 
-        return view('notifications.index', ['notifications' => $query->latest()->orderByDesc('id')->paginate(15)->withQueryString(), 'filters' => $filters]);
+        $notifications = $query->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+        $notifications->setCollection($links->present($request->user(), $notifications->getCollection()));
+
+        return view('notifications.index', ['notifications' => $notifications, 'filters' => $filters]);
     }
 
     public function read(Request $request, string $notification)

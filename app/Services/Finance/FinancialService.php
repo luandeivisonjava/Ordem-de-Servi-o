@@ -9,6 +9,7 @@ use App\Models\FinancialCategory;
 use App\Models\FinancialEntry;
 use App\Models\ServiceOrder;
 use App\Models\User;
+use App\Services\Notifications\OutboxRecorder;
 use App\Support\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -217,6 +218,7 @@ class FinancialService
                 $this->status($account);
                 $account->save();
                 $this->history($account, $actor, $original ? 'reversed' : 'settled', $data['notes'], $entry);
+                app(OutboxRecorder::class)->financial($account, $entry, $actor);
 
                 return $entry;
             }); // No automatic retry after file write: avoids orphan originals on deadlock retry.

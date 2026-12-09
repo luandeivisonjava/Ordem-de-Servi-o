@@ -10,6 +10,8 @@ use App\Models\Customer;
 use App\Models\Equipment;
 use App\Models\ServiceOrder;
 use App\Models\User;
+use App\Services\Email\EmailRecorder;
+use App\Services\Notifications\OutboxRecorder;
 use App\Services\Stock\StockService;
 use App\Services\Team\TeamAssignments;
 use Illuminate\Support\Facades\DB;
@@ -76,7 +78,9 @@ class OrderWorkflow
 
     public function event(ServiceOrder $order, User $actor, ?Status $previous, string $type, ?string $notes = null): void
     {
-        $order->statusHistories()->create(['previous_status' => $previous, 'new_status' => $order->status, 'event_type' => $type, 'changed_by' => $actor->id, 'notes' => $notes, 'created_at' => now()]);
+        $history = $order->statusHistories()->create(['previous_status' => $previous, 'new_status' => $order->status, 'event_type' => $type, 'changed_by' => $actor->id, 'notes' => $notes, 'created_at' => now()]);
+        app(OutboxRecorder::class)->order($order, $actor, $type, $history->id);
+        app(EmailRecorder::class)->order($order, $type, $history->id);
     }
 
     public function move(ServiceOrder $order, User $actor, Status $next, string $event, ?string $notes = null): void

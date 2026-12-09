@@ -39,6 +39,16 @@ return [
     'password_reset_source' => null,
 
     'mailers' => [
+        'operational' => [
+            'transport' => 'smtp',
+            'scheme' => env('MAIL_SCHEME', 'smtp'),
+            'host' => env('MAIL_HOST'),
+            'port' => (int) env('MAIL_PORT', 587),
+            'username' => env('MAIL_USERNAME'),
+            'password' => env('MAIL_PASSWORD'),
+            'timeout' => 20,
+            'require_tls' => true,
+        ],
         'password_reset' => ['transport' => 'secure_password_reset'],
 
         'smtp' => [

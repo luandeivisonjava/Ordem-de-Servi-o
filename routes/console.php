@@ -17,3 +17,7 @@ Artisan::command('reports:clean-temporary', function () {
 })->purpose('Remove expired private report workspaces');
 
 Schedule::command('reports:clean-temporary')->everyTenMinutes();
+Schedule::command('notifications:dispatch')->everyMinute();
+Schedule::command('notifications:scan')->hourly();
+Schedule::command('emails:dispatch')->everyMinute();
+Schedule::command('emails:scan-overdue')->hourly();

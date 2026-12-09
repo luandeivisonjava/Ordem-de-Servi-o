@@ -25,8 +25,20 @@ class FinancialAccountPolicy
 
     public function view(User $user, FinancialAccount $account): bool
     {
-        return $this->viewAny($user) || ($user->role === Role::Attendant && $account->service_order_id !== null)
-            || ($user->role === Role::Customer && $account->type === 'receivable' && $user->customer?->id === $account->customer_id);
+        if ($this->viewAny($user) || ($user->role === Role::Attendant && $account->service_order_id !== null)) {
+            return true;
+        }
+
+        if ($user->role !== Role::Customer || $account->type !== 'receivable') {
+            return false;
+        }
+
+        $customer = $user->customer;
+
+        return $customer !== null
+            && $customer->id !== null
+            && $account->customer_id !== null
+            && $customer->id === $account->customer_id;
     }
 
     public function settle(User $user, FinancialAccount $account): bool
